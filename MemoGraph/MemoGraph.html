@@ -44,7 +44,7 @@
 
 
 </style>
-  <title>MemoGraph v30</title>
+  <title>MemoGraph v31</title>
   <link rel="icon" href="temperature_icon.png" type="image/png">
   <script src="dygraph.min.js"></script>
   
@@ -61,7 +61,7 @@
 	<!--div id="divGeneral" style="height: auto; width: 100%; text-align: center;padding-top:10px"-->
 	<div id="divGeneral" style="border: 2px solid white; text-align: center">
 		<br>
-		<span id='info' style="zoom: 1.5;color: brown;">Info...</span>
+		<span id='info' style="zoom: 1.5;color: brown;" onclick="obtenerInfo();">Info...</span>
 		<br><br><hr>
 		
 		
@@ -72,7 +72,7 @@
 				
 		<br><br><hr>
 		
-		<div id ="idDivOpciones" style="text-align: left" onclick="obtenerInfo();">
+		<div id ="idDivOpciones" style="text-align: left" >
 
 			<label for="namePrefix">Num. samples:</label>
 			<input type="text" id="LoadSamples" value="310" placeholder="All">
