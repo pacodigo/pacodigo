@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PlayBi v3</title>
+<title>PlayBi v4</title>
 <link rel="icon" href="icono.png" type="image/png">
 
 <style>
@@ -14,19 +14,20 @@
 
 body {
   margin: 0;
-  padding: 0px 15px;		
+  padding: 0 15px;
   font-family: Arial, sans-serif;
-  background: #f2f4f7;
-  color: #252a34;
+  background: #121212;
+  color: #eeeeee;
 }
 
 .container {
   max-width: 460px;
   margin: 10px auto;
-  background: white;
+  background: #1e1e1e;
   padding: 25px;
   border-radius: 16px;
-  box-shadow: 0 4px 20px #00000012;
+  box-shadow: 0 4px 20px #00000055;
+  border: 1px solid #333333;
 }
 
 h1 {
@@ -41,9 +42,10 @@ h1 {
 
 .sound {
   padding: 15px;
-  border: 1px solid #ddd;
+  border: 1px solid #444444;
   border-radius: 10px;
   margin-bottom: 12px;
+  background: #252525;
 }
 
 .sound label {
@@ -57,11 +59,12 @@ h1 {
 .sound input[type=checkbox] {
   width: 19px;
   height: 19px;
+  accent-color: #80cbc4;
 }
 
 .sound small {
   display: block;
-  color: #777;
+  color: #999999;
   margin: 7px 0 0 29px;
 }
 
@@ -72,33 +75,36 @@ h1 {
 .volume input {
   width: 100%;
   cursor: pointer;
+  accent-color: #80cbc4;
 }
 
 .volume-value {
   float: right;
   font-size: 13px;
-  color: #666;
+  color: #aaaaaa;
 }
 
 select {
   width: 100%;
   padding: 12px;
   font-size: 16px;
-  border: 1px solid #ccc;
+  border: 1px solid #555555;
   border-radius: 8px;
-  background: white;
+  background: #2b2b2b;
+  color: #eeeeee;
+  color-scheme: dark;
 }
 
 .timer {
   text-align: center;
   padding: 25px 10px;
-  background: #f3f5f8;
+  background: #292929;
   border-radius: 12px;
   margin: 20px 0;
 }
 
 .timer small {
-  color: #777;
+  color: #999999;
   letter-spacing: 1px;
 }
 
@@ -107,6 +113,7 @@ select {
   font-weight: bold;
   font-variant-numeric: tabular-nums;
   margin-top: 8px;
+  color: #80cbc4;
 }
 
 #startStop {
@@ -128,7 +135,7 @@ select {
 #status {
   text-align: center;
   font-size: 13px;
-  color: #777;
+  color: #999999;
   margin-top: 18px;
 }
 
@@ -147,9 +154,7 @@ select {
     <label>
       <input type="checkbox" id="white">
       Ruido blanco <small>rblanco10min.mp3</small>
-	</label>
-
-    
+    </label>
 
     <div class="volume">
       <span>Volumen</span>
@@ -164,8 +169,6 @@ select {
       <input type="checkbox" id="tone">
       Tono de 12 KHz <small>12K_15min.mp3</small>
     </label>
-
-    
 
     <div class="volume">
       <span>Volumen</span>
@@ -201,7 +204,6 @@ select {
 </div>
 
 <div class="timer">
-  <!--small>TIEMPO RESTANTE</small-->
   <div id="remaining">00:00:00</div>
 </div>
 
@@ -578,4 +580,3 @@ updateVolumes();
 
 </body>
 </html>
-
