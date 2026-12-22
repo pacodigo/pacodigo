@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PlayBi v8</title>
+<title>PlayBi v9</title>
 <link rel="icon" href="icono.png" type="image/png">
 
 <style>
@@ -151,17 +151,13 @@ select {
 
 <div class="section">
 
-  <!-- RUIDO BLANCO -->
+  <!-- RUIDO BLANCO rblanco10min.mp3-->
 
   <div class="sound">
     <label>
       <input type="checkbox" id="white">
-      Ruido blanco <small>rblanco10min.mp3</small>
-    </label>
-
-    <label class="duration-label" for="whiteDuration">
-      Duración:
-	  <select id="whiteDuration"></select>
+      Ruido blanco 
+	  <select id="whiteDuration"></select> 
     </label>
 
     <div class="volume">
@@ -169,22 +165,16 @@ select {
       <span class="volume-value" id="whiteValue">100%</span>
       <input type="range" id="whiteVolume"
              min="0" max="100" value="100">
-    </div>
-
-    
+    </div>   
   </div>
 
 
-  <!-- TONO 12 KHZ -->
+  <!-- TONO 12 KHZ 12K_15min.mp3-->
 
   <div class="sound">
     <label>
       <input type="checkbox" id="tone">
-      Tono de 12 KHz     <small>12K_15min.mp3</small>
-    </label>
-
-    <label class="duration-label" for="toneDuration">
-      Duración:
+      Tono de 12 KHz
 	  <select id="toneDuration"></select>
     </label>
 
