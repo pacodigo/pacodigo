@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PlayBi v4</title>
+<title>PlayBi v5</title>
 <link rel="icon" href="icono.png" type="image/png">
 
 <style>
@@ -28,12 +28,6 @@ body {
   border-radius: 16px;
   box-shadow: 0 4px 20px #00000055;
   border: 1px solid #333333;
-}
-
-h1 {
-  text-align: center;
-  font-size: 24px;
-  margin: 5px 0 25px;
 }
 
 .section {
@@ -84,6 +78,13 @@ h1 {
   color: #aaaaaa;
 }
 
+.duration-label {
+  display: block;
+  margin: 17px 0 7px 29px;
+  font-size: 14px;
+  color: #cccccc;
+}
+
 select {
   width: 100%;
   padding: 12px;
@@ -95,24 +96,38 @@ select {
   color-scheme: dark;
 }
 
+.sound select {
+  width: calc(100% - 29px);
+  margin-left: 29px;
+}
+
 .timer {
-  text-align: center;
-  padding: 25px 10px;
+  padding: 15px;
   background: #292929;
   border-radius: 12px;
   margin: 20px 0;
 }
 
-.timer small {
-  color: #999999;
-  letter-spacing: 1px;
+.timer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 0;
 }
 
-#remaining {
-  font-size: 44px;
+.timer-row + .timer-row {
+  border-top: 1px solid #444444;
+}
+
+.timer-name {
+  font-size: 14px;
+  color: #bbbbbb;
+}
+
+.timer-time {
+  font-size: 25px;
   font-weight: bold;
   font-variant-numeric: tabular-nums;
-  margin-top: 8px;
   color: #80cbc4;
 }
 
@@ -138,7 +153,6 @@ select {
   color: #999999;
   margin-top: 18px;
 }
-
 </style>
 </head>
 
@@ -146,9 +160,9 @@ select {
 
 <div class="container">
 
-<!--h1>PlayBi</h1-->
-
 <div class="section">
+
+  <!-- RUIDO BLANCO -->
 
   <div class="sound">
     <label>
@@ -156,19 +170,30 @@ select {
       Ruido blanco <small>rblanco10min.mp3</small>
     </label>
 
+
     <div class="volume">
       <span>Volumen</span>
       <span class="volume-value" id="whiteValue">100%</span>
       <input type="range" id="whiteVolume"
              min="0" max="100" value="100">
     </div>
+
+    <label class="duration-label" for="whiteDuration">
+      Duración
+    </label>
+
+    <select id="whiteDuration"></select>
   </div>
+
+
+  <!-- TONO 12 KHZ -->
 
   <div class="sound">
     <label>
       <input type="checkbox" id="tone">
-      Tono de 12 KHz <small>12K_15min.mp3</small>
+      Tono de 12 KHz     <small>12K_15min.mp3</small>
     </label>
+
 
     <div class="volume">
       <span>Volumen</span>
@@ -176,50 +201,43 @@ select {
       <input type="range" id="toneVolume"
              min="0" max="100" value="50">
     </div>
+
+    <label class="duration-label" for="toneDuration">
+      Duración
+    </label>
+
+    <select id="toneDuration"></select>
   </div>
 
 </div>
 
-<div class="section">
-  <label for="duration">
-    <b>Tiempo de reproducción</b>
-  </label>
 
-  <select id="duration">
-    <option value="15">15 minutos</option>
-    <option value="30">30 minutos</option>
-    <option value="45">45 minutos</option>
-    <option value="60">1 hora</option>
-    <option value="75">1 hora y 15 minutos</option>
-    <option value="90">1 hora y 30 minutos</option>
-    <option value="105">1 hora y 45 minutos</option>
-    <option value="120">2 horas</option>
-    <option value="150">2 horas y 30 minutos</option>
-    <option value="180">3 horas</option>
-    <option value="240">4 horas</option>
-    <option value="300">5 horas</option>
-    <option value="360">6 horas</option>
-    <option value="480">8 horas</option>
-  </select>
-</div>
+<!-- TEMPORIZADORES -->
 
 <div class="timer">
-  <div id="remaining">00:00:00</div>
+
+  <div class="timer-row">
+    <span class="timer-name">Ruido blanco</span>
+    <span class="timer-time" id="whiteRemaining">--:--:--</span>
+  </div>
+
+  <div class="timer-row">
+    <span class="timer-name">Tono 12 KHz</span>
+    <span class="timer-time" id="toneRemaining">--:--:--</span>
+  </div>
+
 </div>
+
 
 <button id="startStop">Iniciar</button>
 
-<div id="status" style="display: none;">Preparado</div>
+<div id="status" style="display:none;">Preparado</div>
 
 </div>
 
-<audio id="whiteAudio"
-       src="rblanco10min.mp3"
-       loop></audio>
+<audio id="whiteAudio" src="rblanco10min.mp3" loop></audio>
+<audio id="toneAudio" src="12K_15min.mp3" loop></audio>
 
-<audio id="toneAudio"
-       src="12K_15min.mp3"
-       loop></audio>
 
 <script>
 
@@ -228,10 +246,57 @@ const $ = id => document.getElementById(id);
 const white = $('whiteAudio');
 const tone = $('toneAudio');
 
-let remaining = 0;
-let endTime = 0;
 let interval = null;
 let running = false;
+
+let whiteEndTime = 0;
+let toneEndTime = 0;
+
+let whiteActive = false;
+let toneActive = false;
+
+
+// ------------------------------------
+// OPCIONES DE DURACIÓN
+// ------------------------------------
+
+const durations = [
+  [15, '15 minutos'],
+  [30, '30 minutos'],
+  [45, '45 minutos'],
+  [60, '1 hora'],
+  [75, '1 hora y 15 minutos'],
+  [90, '1 hora y 30 minutos'],
+  [105, '1 hora y 45 minutos'],
+  [120, '2 horas'],
+  [150, '2 horas y 30 minutos'],
+  [180, '3 horas'],
+  [240, '4 horas'],
+  [300, '5 horas'],
+  [360, '6 horas'],
+  [480, '8 horas']
+];
+
+function fillDurations() {
+
+  ['whiteDuration', 'toneDuration'].forEach(id => {
+
+    durations.forEach(([value, label]) => {
+
+      const option = document.createElement('option');
+
+      option.value = value;
+      option.textContent = label;
+
+      $(id).appendChild(option);
+
+    });
+
+  });
+
+  $('whiteDuration').value = '60';
+  $('toneDuration').value = '60';
+}
 
 
 // ------------------------------------
@@ -245,7 +310,8 @@ function saveSettings() {
     tone: $('tone').checked,
     whiteVolume: $('whiteVolume').value,
     toneVolume: $('toneVolume').value,
-    duration: $('duration').value
+    whiteDuration: $('whiteDuration').value,
+    toneDuration: $('toneDuration').value
   };
 
   const value = encodeURIComponent(
@@ -253,10 +319,7 @@ function saveSettings() {
   );
 
   try {
-    localStorage.setItem(
-      'soundPlayerSettings',
-      value
-    );
+    localStorage.setItem('soundPlayerSettings', value);
   } catch(e) {}
 
   document.cookie =
@@ -274,23 +337,17 @@ function loadSettings() {
   let value = null;
 
   try {
-    value = localStorage.getItem(
-      'soundPlayerSettings'
-    );
+    value = localStorage.getItem('soundPlayerSettings');
   } catch(e) {}
 
   if (!value) {
 
     const cookie = document.cookie
       .split('; ')
-      .find(x =>
-        x.startsWith('soundPlayerSettings=')
-      );
+      .find(x => x.startsWith('soundPlayerSettings='));
 
     if (cookie) {
-      value = cookie.substring(
-        cookie.indexOf('=') + 1
-      );
+      value = cookie.substring(cookie.indexOf('=') + 1);
     }
   }
 
@@ -298,33 +355,24 @@ function loadSettings() {
 
   try {
 
-    const s = JSON.parse(
-      decodeURIComponent(value)
-    );
+    const s = JSON.parse(decodeURIComponent(value));
 
     $('white').checked = !!s.white;
     $('tone').checked = !!s.tone;
 
-    $('whiteVolume').value =
-      s.whiteVolume ?? 100;
+    $('whiteVolume').value = s.whiteVolume ?? 100;
+    $('toneVolume').value = s.toneVolume ?? 50;
 
-    $('toneVolume').value =
-      s.toneVolume ?? 50;
+    if (s.whiteDuration) {
+      $('whiteDuration').value = s.whiteDuration;
+    }
 
-    const d = Number(s.duration);
-
-    if (d >= 15 && d % 15 === 0) {
-
-      const option = [
-        ...$('duration').options
-      ].find(o => Number(o.value) === d);
-
-      if (option) {
-        $('duration').value = d;
-      }
+    if (s.toneDuration) {
+      $('toneDuration').value = s.toneDuration;
     }
 
   } catch(e) {}
+
 }
 
 
@@ -334,17 +382,15 @@ function loadSettings() {
 
 function updateVolumes() {
 
-  white.volume =
-    $('whiteVolume').value / 100;
-
-  tone.volume =
-    $('toneVolume').value / 100;
+  white.volume = $('whiteVolume').value / 100;
+  tone.volume = $('toneVolume').value / 100;
 
   $('whiteValue').textContent =
     $('whiteVolume').value + '%';
 
   $('toneValue').textContent =
     $('toneVolume').value + '%';
+
 }
 
 
@@ -354,41 +400,85 @@ function updateVolumes() {
 
 function formatTime(seconds) {
 
-  seconds = Math.max(
-    0,
-    Math.ceil(seconds)
-  );
+  seconds = Math.max(0, Math.ceil(seconds));
 
   const h = Math.floor(seconds / 3600);
 
-  const m = Math.floor(
-    (seconds % 3600) / 60
-  );
+  const m = Math.floor((seconds % 3600) / 60);
 
   const s = seconds % 60;
 
   return [h, m, s]
     .map(n => String(n).padStart(2, '0'))
     .join(':');
+
 }
 
 
+// ------------------------------------
+// ACTUALIZAR TEMPORIZADORES
+// ------------------------------------
+
 function updateTimer() {
 
-  remaining = Math.max(
-    0,
-    Math.ceil(
-      (endTime - Date.now()) / 1000
-    )
-  );
+  const now = Date.now();
 
-  $('remaining').textContent =
-    formatTime(remaining);
+  if (whiteActive) {
 
-  if (remaining <= 0) {
-    finish();
-    $('status').textContent = 'Finalizado';
+    const remaining = Math.max(
+      0,
+      Math.ceil((whiteEndTime - now) / 1000)
+    );
+
+    $('whiteRemaining').textContent =
+      formatTime(remaining);
+
+    if (remaining <= 0) {
+
+      white.pause();
+      white.currentTime = 0;
+
+      whiteActive = false;
+
+      $('status').textContent = 'Ruido blanco finalizado';
+
+    }
+
   }
+
+  if (toneActive) {
+
+    const remaining = Math.max(
+      0,
+      Math.ceil((toneEndTime - now) / 1000)
+    );
+
+    $('toneRemaining').textContent =
+      formatTime(remaining);
+
+    if (remaining <= 0) {
+
+      tone.pause();
+      tone.currentTime = 0;
+
+      toneActive = false;
+
+      $('status').textContent = 'Tono finalizado';
+
+    }
+
+  }
+
+  // Si ambos sonidos han terminado, finalizar.
+
+  if (!whiteActive && !toneActive) {
+
+    finish();
+
+    $('status').textContent = 'Finalizado';
+
+  }
+
 }
 
 
@@ -398,74 +488,81 @@ function updateTimer() {
 
 async function start() {
 
-  if (
-    !$('white').checked &&
-    !$('tone').checked
-  ) {
+  const useWhite = $('white').checked;
+  const useTone = $('tone').checked;
+
+  if (!useWhite && !useTone) {
+
     $('status').textContent =
       'Selecciona al menos un sonido';
 
     return;
+
   }
-
-  const minutes = Number(
-    $('duration').value
-  );
-
-  if (
-    !minutes ||
-    minutes % 15 !== 0
-  ) return;
 
   saveSettings();
   updateVolumes();
 
-  remaining = minutes * 60;
-
-  endTime =
-    Date.now() + remaining * 1000;
+  const now = Date.now();
 
   try {
 
-    if ($('white').checked) {
+    // Preparar los dos sonidos.
+
+    whiteActive = useWhite;
+    toneActive = useTone;
+
+    if (useWhite) {
 
       white.currentTime = 0;
-      await white.play();
+
+      whiteEndTime = now +
+        Number($('whiteDuration').value) * 60 * 1000;
 
     } else {
 
       white.pause();
       white.currentTime = 0;
 
+      $('whiteRemaining').textContent = '--:--:--';
+
     }
 
-    if ($('tone').checked) {
+    if (useTone) {
 
       tone.currentTime = 0;
-      await tone.play();
+
+      toneEndTime = now +
+        Number($('toneDuration').value) * 60 * 1000;
 
     } else {
 
       tone.pause();
       tone.currentTime = 0;
 
+      $('toneRemaining').textContent = '--:--:--';
+
     }
+
+    // Iniciar simultáneamente los sonidos seleccionados.
+
+    const playPromises = [];
+
+    if (useWhite) playPromises.push(white.play());
+    if (useTone) playPromises.push(tone.play());
+
+    await Promise.all(playPromises);
 
     running = true;
 
     $('startStop').textContent = 'Parar';
-
     $('startStop').classList.add('running');
 
-    $('status').textContent =
-      'Reproduciendo';
+    $('status').textContent = 'Reproduciendo';
 
     updateTimer();
 
-    interval = setInterval(
-      updateTimer,
-      250
-    );
+    interval = setInterval(updateTimer, 250);
 
   } catch(e) {
 
@@ -475,11 +572,12 @@ async function start() {
       'Error al reproducir los archivos MP3. Comprueba que están en la misma carpeta.';
 
   }
+
 }
 
 
 // ------------------------------------
-// DETENER REPRODUCCIÓN
+// DETENER TODO
 // ------------------------------------
 
 function finish() {
@@ -494,46 +592,40 @@ function finish() {
   white.currentTime = 0;
   tone.currentTime = 0;
 
+  whiteActive = false;
+  toneActive = false;
+
   running = false;
 
-  remaining = 0;
+  $('whiteRemaining').textContent = '00:00:00';
+  $('toneRemaining').textContent = '00:00:00';
 
-  $('remaining').textContent =
-    '00:00:00';
+  $('startStop').textContent = 'Iniciar';
 
-  $('startStop').textContent =
-    'Iniciar';
-
-  $('startStop').classList.remove(
-    'running'
-  );
+  $('startStop').classList.remove('running');
 
 }
 
 
 // ------------------------------------
-// BOTÓN ÚNICO INICIAR / PARAR
+// BOTÓN INICIAR / PARAR
 // ------------------------------------
 
-$('startStop').addEventListener(
-  'click',
-  () => {
+$('startStop').addEventListener('click', () => {
 
-    if (running) {
+  if (running) {
 
-      finish();
+    finish();
 
-      $('status').textContent =
-        'Detenido';
+    $('status').textContent = 'Detenido';
 
-    } else {
+  } else {
 
-      start();
-
-    }
+    start();
 
   }
-);
+
+});
 
 
 // ------------------------------------
@@ -543,27 +635,23 @@ $('startStop').addEventListener(
 [
   'white',
   'tone',
-  'duration',
+  'whiteDuration',
+  'toneDuration',
   'whiteVolume',
   'toneVolume'
 ].forEach(id => {
 
-  $(id).addEventListener(
-    'change',
-    saveSettings
-  );
+  $(id).addEventListener('change', saveSettings);
 
 });
+
 
 [
   'whiteVolume',
   'toneVolume'
 ].forEach(id => {
 
-  $(id).addEventListener(
-    'input',
-    updateVolumes
-  );
+  $(id).addEventListener('input', updateVolumes);
 
 });
 
@@ -571,6 +659,8 @@ $('startStop').addEventListener(
 // ------------------------------------
 // INICIALIZACIÓN
 // ------------------------------------
+
+fillDurations();
 
 loadSettings();
 
