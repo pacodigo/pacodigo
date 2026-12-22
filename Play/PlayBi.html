@@ -4,14 +4,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reproductor de sonidos</title>
+<title>PlayBi v2</title>
+<link rel="icon" href="icono.png" type="image/png">
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
-  padding: 25px 15px;
+  padding: 10px 15px;		
   font-family: Arial, sans-serif;
   background: #f2f4f7;
   color: #252a34;
@@ -68,6 +71,7 @@ h1 {
 
 .volume input {
   width: 100%;
+  cursor: pointer;
 }
 
 .volume-value {
@@ -105,39 +109,20 @@ select {
   margin-top: 8px;
 }
 
-.buttons {
-  display: flex;
-  gap: 10px;
-}
-
-button {
-  flex: 1;
+#startStop {
+  width: 100%;
   border: 0;
-  padding: 14px 8px;
+  padding: 32px 16px;
   border-radius: 9px;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: bold;
   cursor: pointer;
-}
-
-#start {
   background: #2469d8;
   color: white;
 }
 
-#pause {
-  background: #e9edf3;
-  color: #333;
-}
-
-#stop {
-  background: #fce8e8;
-  color: #b52d2d;
-}
-
-button:disabled {
-  opacity: .4;
-  cursor: default;
+#startStop.running {
+  background: #d94343;
 }
 
 #status {
@@ -154,7 +139,7 @@ button:disabled {
 
 <div class="container">
 
-<h1>Reproductor de sonidos</h1>
+<!--h1>PlayBi</h1-->
 
 <div class="section">
 
@@ -163,7 +148,9 @@ button:disabled {
       <input type="checkbox" id="white">
       Ruido blanco
     </label>
+
     <small>rblanco10min.mp3</small>
+
     <div class="volume">
       <span>Volumen</span>
       <span class="volume-value" id="whiteValue">100%</span>
@@ -177,7 +164,9 @@ button:disabled {
       <input type="checkbox" id="tone">
       Tono de 12 KHz
     </label>
+
     <small>12K_15min.mp3</small>
+
     <div class="volume">
       <span>Volumen</span>
       <span class="volume-value" id="toneValue">50%</span>
@@ -189,7 +178,10 @@ button:disabled {
 </div>
 
 <div class="section">
-  <label for="duration"><b>Tiempo de reproducción</b></label>
+  <label for="duration">
+    <b>Tiempo de reproducción</b>
+  </label>
+
   <select id="duration">
     <option value="15">15 minutos</option>
     <option value="30">30 minutos</option>
@@ -213,18 +205,19 @@ button:disabled {
   <div id="remaining">00:00:00</div>
 </div>
 
-<div class="buttons">
-  <button id="start">Iniciar</button>
-  <button id="pause" disabled>Pausar</button>
-  <button id="stop" disabled>Detener</button>
-</div>
+<button id="startStop">Iniciar</button>
 
 <div id="status">Preparado</div>
 
 </div>
 
-<audio id="whiteAudio" src="rblanco10min.mp3" loop></audio>
-<audio id="toneAudio" src="12K_15min.mp3" loop></audio>
+<audio id="whiteAudio"
+       src="rblanco10min.mp3"
+       loop></audio>
+
+<audio id="toneAudio"
+       src="12K_15min.mp3"
+       loop></audio>
 
 <script>
 
@@ -237,11 +230,14 @@ let remaining = 0;
 let endTime = 0;
 let interval = null;
 let running = false;
-let paused = false;
 
-// Guardar configuración en cookie y almacenamiento local
+
+// ------------------------------------
+// GUARDAR CONFIGURACIÓN
+// ------------------------------------
 
 function saveSettings() {
+
   const settings = {
     white: $('white').checked,
     tone: $('tone').checked,
@@ -250,10 +246,15 @@ function saveSettings() {
     duration: $('duration').value
   };
 
-  const value = encodeURIComponent(JSON.stringify(settings));
+  const value = encodeURIComponent(
+    JSON.stringify(settings)
+  );
 
   try {
-    localStorage.setItem('soundPlayerSettings', value);
+    localStorage.setItem(
+      'soundPlayerSettings',
+      value
+    );
   } catch(e) {}
 
   document.cookie =
@@ -261,46 +262,81 @@ function saveSettings() {
     '; max-age=31536000; path=/; SameSite=Lax';
 }
 
+
+// ------------------------------------
+// RECUPERAR CONFIGURACIÓN
+// ------------------------------------
+
 function loadSettings() {
+
   let value = null;
 
   try {
-    value = localStorage.getItem('soundPlayerSettings');
+    value = localStorage.getItem(
+      'soundPlayerSettings'
+    );
   } catch(e) {}
 
   if (!value) {
-    const cookie = document.cookie.split('; ')
-      .find(x => x.startsWith('soundPlayerSettings='));
 
-    if (cookie) value = cookie.substring(cookie.indexOf('=') + 1);
+    const cookie = document.cookie
+      .split('; ')
+      .find(x =>
+        x.startsWith('soundPlayerSettings=')
+      );
+
+    if (cookie) {
+      value = cookie.substring(
+        cookie.indexOf('=') + 1
+      );
+    }
   }
 
   if (!value) return;
 
   try {
-    const s = JSON.parse(decodeURIComponent(value));
+
+    const s = JSON.parse(
+      decodeURIComponent(value)
+    );
 
     $('white').checked = !!s.white;
     $('tone').checked = !!s.tone;
 
-    $('whiteVolume').value = s.whiteVolume ?? 100;
-    $('toneVolume').value = s.toneVolume ?? 50;
+    $('whiteVolume').value =
+      s.whiteVolume ?? 100;
+
+    $('toneVolume').value =
+      s.toneVolume ?? 50;
 
     const d = Number(s.duration);
-    if (d >= 15 && d % 15 === 0) {
-      const option = [...$('duration').options]
-        .find(o => Number(o.value) === d);
 
-      if (option) $('duration').value = d;
+    if (d >= 15 && d % 15 === 0) {
+
+      const option = [
+        ...$('duration').options
+      ].find(o => Number(o.value) === d);
+
+      if (option) {
+        $('duration').value = d;
+      }
     }
+
   } catch(e) {}
 }
 
-// Volúmenes
+
+// ------------------------------------
+// CONTROL DE VOLUMEN
+// ------------------------------------
 
 function updateVolumes() {
-  white.volume = $('whiteVolume').value / 100;
-  tone.volume = $('toneVolume').value / 100;
+
+  white.volume =
+    $('whiteVolume').value / 100;
+
+  tone.volume =
+    $('toneVolume').value / 100;
 
   $('whiteValue').textContent =
     $('whiteVolume').value + '%';
@@ -309,133 +345,145 @@ function updateVolumes() {
     $('toneVolume').value + '%';
 }
 
-// Mostrar cuenta atrás
+
+// ------------------------------------
+// FORMATO DEL TEMPORIZADOR
+// ------------------------------------
 
 function formatTime(seconds) {
-  seconds = Math.max(0, Math.ceil(seconds));
+
+  seconds = Math.max(
+    0,
+    Math.ceil(seconds)
+  );
 
   const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
+
+  const m = Math.floor(
+    (seconds % 3600) / 60
+  );
+
   const s = seconds % 60;
 
-  return [h,m,s]
-    .map(n => String(n).padStart(2,'0'))
+  return [h, m, s]
+    .map(n => String(n).padStart(2, '0'))
     .join(':');
 }
 
+
 function updateTimer() {
-  remaining = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
 
-  $('remaining').textContent = formatTime(remaining);
+  remaining = Math.max(
+    0,
+    Math.ceil(
+      (endTime - Date.now()) / 1000
+    )
+  );
 
-  if (remaining <= 0) finish();
+  $('remaining').textContent =
+    formatTime(remaining);
+
+  if (remaining <= 0) {
+    finish();
+    $('status').textContent = 'Finalizado';
+  }
 }
 
-// Iniciar reproducción
+
+// ------------------------------------
+// INICIAR REPRODUCCIÓN
+// ------------------------------------
 
 async function start() {
-  if (!$('white').checked && !$('tone').checked) {
-    $('status').textContent = 'Selecciona al menos un sonido';
+
+  if (
+    !$('white').checked &&
+    !$('tone').checked
+  ) {
+    $('status').textContent =
+      'Selecciona al menos un sonido';
+
     return;
   }
 
-  const minutes = Number($('duration').value);
+  const minutes = Number(
+    $('duration').value
+  );
 
-  if (!minutes || minutes % 15 !== 0) return;
+  if (
+    !minutes ||
+    minutes % 15 !== 0
+  ) return;
 
   saveSettings();
   updateVolumes();
 
   remaining = minutes * 60;
-  endTime = Date.now() + remaining * 1000;
+
+  endTime =
+    Date.now() + remaining * 1000;
 
   try {
+
     if ($('white').checked) {
+
       white.currentTime = 0;
       await white.play();
+
     } else {
+
       white.pause();
+      white.currentTime = 0;
+
     }
 
     if ($('tone').checked) {
+
       tone.currentTime = 0;
       await tone.play();
+
     } else {
+
       tone.pause();
+      tone.currentTime = 0;
+
     }
 
     running = true;
-    paused = false;
 
-    $('start').disabled = true;
-    $('pause').disabled = false;
-    $('stop').disabled = false;
+    $('startStop').textContent = 'Parar';
 
-    $('status').textContent = 'Reproduciendo';
+    $('startStop').classList.add('running');
+
+    $('status').textContent =
+      'Reproduciendo';
 
     updateTimer();
-    interval = setInterval(updateTimer, 250);
+
+    interval = setInterval(
+      updateTimer,
+      250
+    );
 
   } catch(e) {
+
     finish();
+
     $('status').textContent =
-      'No se pudo reproducir el audio. Comprueba los archivos MP3.';
+      'Error al reproducir los archivos MP3. Comprueba que están en la misma carpeta.';
+
   }
 }
 
-// Pausar y reanudar
 
-function pauseResume() {
-  if (!running) return;
-
-  if (!paused) {
-    remaining = Math.max(0,
-      Math.ceil((endTime - Date.now()) / 1000));
-
-    clearInterval(interval);
-
-    white.pause();
-    tone.pause();
-
-    paused = true;
-    $('pause').textContent = 'Reanudar';
-    $('status').textContent = 'Pausado';
-
-  } else {
-    if (remaining <= 0) {
-      finish();
-      return;
-    }
-
-    endTime = Date.now() + remaining * 1000;
-
-    const promises = [];
-
-    if ($('white').checked) promises.push(white.play());
-    if ($('tone').checked) promises.push(tone.play());
-
-    Promise.all(promises).then(() => {
-      if (!running || !paused) return;
-
-      paused = false;
-      $('pause').textContent = 'Pausar';
-      $('status').textContent = 'Reproduciendo';
-
-      interval = setInterval(updateTimer, 250);
-
-    }).catch(() => {
-      finish();
-      $('status').textContent = 'Error al reanudar el audio';
-    });
-  }
-
-  $('remaining').textContent = formatTime(remaining);
-}
-
-// Detener completamente
+// ------------------------------------
+// DETENER REPRODUCCIÓN
+// ------------------------------------
 
 function finish() {
+
   clearInterval(interval);
+
   interval = null;
 
   white.pause();
@@ -445,45 +493,89 @@ function finish() {
   tone.currentTime = 0;
 
   running = false;
-  paused = false;
+
   remaining = 0;
 
-  $('remaining').textContent = '00:00:00';
+  $('remaining').textContent =
+    '00:00:00';
 
-  $('start').disabled = false;
-  $('pause').disabled = true;
-  $('stop').disabled = true;
+  $('startStop').textContent =
+    'Iniciar';
 
-  $('pause').textContent = 'Pausar';
-  $('status').textContent = 'Finalizado';
+  $('startStop').classList.remove(
+    'running'
+  );
+
 }
 
-// Eventos
 
-$('start').addEventListener('click', start);
+// ------------------------------------
+// BOTÓN ÚNICO INICIAR / PARAR
+// ------------------------------------
 
-$('pause').addEventListener('click', pauseResume);
+$('startStop').addEventListener(
+  'click',
+  () => {
 
-$('stop').addEventListener('click', () => {
-  finish();
-  $('status').textContent = 'Detenido';
+    if (running) {
+
+      finish();
+
+      $('status').textContent =
+        'Detenido';
+
+    } else {
+
+      start();
+
+    }
+
+  }
+);
+
+
+// ------------------------------------
+// EVENTOS DE CONFIGURACIÓN
+// ------------------------------------
+
+[
+  'white',
+  'tone',
+  'duration',
+  'whiteVolume',
+  'toneVolume'
+].forEach(id => {
+
+  $(id).addEventListener(
+    'change',
+    saveSettings
+  );
+
 });
 
-['white','tone','duration',
- 'whiteVolume','toneVolume'].forEach(id => {
-  $(id).addEventListener('change', saveSettings);
+[
+  'whiteVolume',
+  'toneVolume'
+].forEach(id => {
+
+  $(id).addEventListener(
+    'input',
+    updateVolumes
+  );
+
 });
 
-['whiteVolume','toneVolume'].forEach(id => {
-  $(id).addEventListener('input', updateVolumes);
-});
 
-// Cargar configuración inicial
+// ------------------------------------
+// INICIALIZACIÓN
+// ------------------------------------
 
 loadSettings();
+
 updateVolumes();
 
 </script>
 
 </body>
 </html>
+
