@@ -1,0 +1,10 @@
+MemoGraph MG43 - PWA
+
+IMPORTANTE: Falta dygraph.min.js, que no estaba en el archivo adjunto. Copia tu archivo original dygraph.min.js en esta misma carpeta antes de publicar. Sin él, las gráficas no funcionarán.
+
+1. Copia dygraph.min.js junto a index.html.
+2. Sube todos los archivos al mismo directorio de GitHub Pages (o un servidor HTTPS).
+3. Abre la dirección HTTPS en Chrome para Android y usa Instalar aplicación o Añadir a pantalla de inicio.
+4. Abre la aplicación una vez con Internet para almacenar sus recursos. Luego la interfaz y la biblioteca podrán funcionar sin Internet. Bluetooth no necesita Internet, pero requiere compatibilidad y permisos del navegador y del dispositivo.
+
+NOTAS: Web Bluetooth no funciona desde file://; se necesita HTTPS o localhost. getDevices() y watchAdvertisements() pueden no estar disponibles en todas las versiones de Chrome Android. El service worker no almacena automáticamente el historial de sensores; la aplicación conserva su comportamiento original.
