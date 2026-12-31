@@ -141,7 +141,7 @@
     </div>
 
     <div id="derecha">
-        <label id="labelDcha" style="font-size:9.5vw; font-weight: 900">
+        <label id="labelDcha" style="font-size:8.5vw; font-weight: 900">
             88:88h </label>
     </div>
 
@@ -359,12 +359,12 @@ window.onresize = function(){
 */
 
 if (window.innerHeight > 320) 
-	$('div_v').style.height = (window.innerHeight-110) + 'px';	//Antes -100, pero se quedaba muy cerca del borde arriba
+	$('div_v').style.height = (window.innerHeight-120) + 'px';	//Antes -100, pero se quedaba muy cerca del borde arriba
 
 
 window.onresize = function(){
 	if(window.innerHeight > 320) 
-		$('div_v').style.height = (window.innerHeight-110) + 'px';
+		$('div_v').style.height = (window.innerHeight-120) + 'px';
 	if(miGrafica) 
 		miGrafica.resize();
 	//$('div_v').style.width = (window.innerWidth-50) + 'px';
