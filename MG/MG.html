@@ -47,11 +47,7 @@
 
 </style>
   <title>MG v49 PWA</title>
-    <!--meta name="theme-color" content="#000000"-->
-	
-	<meta name="theme-color" content="#000000" media="(prefers-color-scheme: light)">
-	<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-	
+    <meta name="theme-color" content="#000000">
 	<meta name="color-scheme" content="dark">
     <meta name="mobile-web-app-capable" content="yes">
     <link rel="manifest" href="manifest.webmanifest">
@@ -131,22 +127,25 @@
 	
 	
 	<!-- CINTA SUPERIOR -->
-	<div id="header" style="border: 2px solid white; height:80px; position: sticky; top: 0; padding: 5px;" >
-		<div id="left" style="float:left">
-			<label id="labelIzda1" style="color: orange; margin-left: 0px;; width:1000px; font-size: 7.5vw;; font-weight: 900">
-				88.8º  </label>
-			<label id="labelIzda1Humedad" style="color: orange; width:1000px; font-size:4.5vw; font-weight: 900">
-				88%		</label>
-			<label id="labelIzda2" style="; color: #90fc1f; margin-left: 50px; font-size:7.5vw; font-weight: 900">
-				00	</label>
-			<label id="labelIzda2Humedad" style=" color: #90fc1f; ; font-size:4.5vw; font-weight: 900">
-				 00	</label>	
-		</div>
-		<div id="derecha" style="float:right">
-			<label id="labelDcha" style="font-size:9.5vw; font-weight: 900">
-				88:88h </label>
-		</div> 	<br>
-	</div>
+<div id="header" style="border: 2px solid white; height:80px; position: sticky; top: 0; padding: 5px; display: flex; align-items: center; justify-content: space-between;">
+
+    <div id="left">
+        <label id="labelIzda1" style="color: orange; margin-left: 0px; width:1000px; font-size: 7.5vw; font-weight: 900">
+            88.8º </label>
+        <label id="labelIzda1Humedad" style="color: orange; width:1000px; font-size:4.5vw; font-weight: 900">
+            88% </label>
+        <label id="labelIzda2" style="color: #90fc1f; margin-left: 50px; font-size:7.5vw; font-weight: 900">
+            00 </label>
+        <label id="labelIzda2Humedad" style="color: #90fc1f; font-size:4.5vw; font-weight: 900">
+            00 </label>
+    </div>
+
+    <div id="derecha">
+        <label id="labelDcha" style="font-size:9.5vw; font-weight: 900">
+            88:88h </label>
+    </div>
+
+</div>
 	
 	
 	
