@@ -65,7 +65,7 @@
 	<!--div id="divGeneral" style="height: auto; width: 100%; text-align: center;padding-top:10px"-->
 	<div id="divGeneral" style="text-align: center">
 		<hr>
-		<input type="button" class="button" id="butConnect" value="Connect v48" class="ok" style="background-color: green; width: 50%; height: 100px;">
+		<input type="button" class="button" id="butConnect" value="Connect v50" class="ok" style="background-color: green; width: 50%; height: 100px;">
 		<input type="button" class="button" value="Full Scr" style="background-color: blue; width: 30%; height: 100px;" onclick="toggleFullScreen()">
 		<!--input type="button" class="button" value="Test" style="background-color: orante; width: 10%; height: 100px;" onclick="bajarVisualizacion();"-->
 				
@@ -153,7 +153,7 @@
 	<div id='labdiv' style="text-align: right; height: 20px;"></div><!--Etiquetas-->
 	<br><br>
 	
-	<div id='div_v' style="height:auto;  margin-bottom: 10px; margin-top: 10px; margin-left:15px;  pointer-events:none"></div>
+	<div id='div_v' style="height:auto;  margin-bottom: 10px; margin-top: 10px; margin-left:35px;  pointer-events:none"></div>
 	
 	
 	
@@ -359,12 +359,12 @@ window.onresize = function(){
 */
 
 if (window.innerHeight > 320) 
-	$('div_v').style.height = (window.innerHeight-120) + 'px';	//Antes -100, pero se quedaba muy cerca del borde arriba
+	$('div_v').style.height = (window.innerHeight-130) + 'px';	//Antes -100, pero se quedaba muy cerca del borde arriba
 
 
 window.onresize = function(){
 	if(window.innerHeight > 320) 
-		$('div_v').style.height = (window.innerHeight-120) + 'px';
+		$('div_v').style.height = (window.innerHeight-130) + 'px';
 	if(miGrafica) 
 		miGrafica.resize();
 	//$('div_v').style.width = (window.innerWidth-50) + 'px';
